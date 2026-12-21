@@ -7,6 +7,6 @@ This file is the entry point for all contributors. It replaces the old single-ag
 3. Read [MRIMESH.md](./MRIMESH.md) for backend, project infrastructure, MCP, validation, rendering, and integration ownership.
 4. Check [PROGRESS.md](./PROGRESS.md) and the matching work log in `progress/` before starting.
 
-**Ownership summary:** Thapathali owns all frontend/UI work formerly assigned to Gemini. Mrimmesh owns backend/engine work and integration. Do not use the old Gemini or Copilot role split.
+**Ownership summary:** Thapathali owns the frontend/UI workstream. Mrimmesh owns backend/engine work and integration. Follow the two-owner split defined in TEAM.md.
 
 Coding agents assisting either owner must follow that owner's guide, stay within the owner's file boundaries, use their native tools, and produce a reviewed PR. These documents do not launch autonomous agents or send messages by themselves.
