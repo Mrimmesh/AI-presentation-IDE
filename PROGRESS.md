@@ -1,8 +1,8 @@
 # Present Studio — Team Progress
 
 Read [TEAM.md](./TEAM.md) for the collaboration protocol.
-- Frontend owner: [Thapathali](./THAPATHALI.md) · [frontend log](./progress/THAPATHALI.md)
-- Backend/integration owner: [Mrimmesh](./MRIMESH.md) · [backend log](./progress/MRIMESH.md)
+- Frontend owner: [Thapathali](./THAPATHALI.md) · [frontend log](./progress/THAPATHALI.md) · [Issue #2](https://github.com/Mrimmesh/AI-presentation-IDE/issues/2)
+- Backend/integration owner: [Mrimmesh](./MRIMESH.md) · [backend log](./progress/MRIMESH.md) · [Issue #3](https://github.com/Mrimmesh/AI-presentation-IDE/issues/3)
 
 ## Ownership
 
@@ -12,20 +12,23 @@ Read [TEAM.md](./TEAM.md) for the collaboration protocol.
 | Vite bridge, filesystem storage, project/API contracts, MCP, validator, media/visual-QA engine, backend tests, CI/build configuration | **Mrimmesh** | Owns `vite.config.ts`, `engine/**`, project schemas/contracts and backend tests |
 | Shared contracts/dependencies | Both | Agree in a GitHub issue first; owner applies the change |
 
-All frontend work formerly assigned to Gemini is now assigned to Thapathali. No Gemini role remains.
+All frontend/editor/SSE/conflict/responsive/accessibility/UI-testing work is assigned to Thapathali.
 
 ## Current status — 2026-12-21
 
 ### Backend milestone
 - Revision-safe project storage, stable slide-directory preservation, ETag/If-Match conflict protection, shared Vite/MCP project loading, asset hardening, and engine regression tests are implemented on `backend/project-revision-store`.
-- [PR #1 — revision-safe local project persistence](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1) is **open, draft, and unmerged**.
-- Its latest verified GitHub Actions run passed: 14/14 engine tests, project validation (five slides, zero errors/warnings), and production build.
+- [PR #1 — revision-safe local project persistence and team handoff](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1) is **open, draft, and unmerged**.
+- Latest GitHub Actions run #13 passed: 14/14 engine tests, project validation (five slides, zero errors/warnings), and production build.
 - The contract in [engine/API-CONTRACT.md](./engine/API-CONTRACT.md) is on that PR branch; it is not yet part of `main`.
 
 ### Frontend milestone
-- Thapathali's frontend workstream is assigned in [THAPATHALI.md](./THAPATHALI.md).
+- [Issue #2](https://github.com/Mrimmesh/AI-presentation-IDE/issues/2) is the first Thapathali task.
 - No frontend implementation has been reported in the repository yet.
 - First tasks: audit the current UI, fix persisted-project/fallback consistency, finish slide and element interactions, then integrate revision/conflict/SSE behavior after the backend contract is merged.
+
+### Backend follow-up
+- [Issue #3](https://github.com/Mrimmesh/AI-presentation-IDE/issues/3) is assigned to Mrimmesh for backend API integration tests, watcher/asset tests, dependency audit, and renderer/visual-QA planning.
 
 ## Build sequence
 
