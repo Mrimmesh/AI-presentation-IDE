@@ -10,7 +10,7 @@
 - [x] Implemented revision-aware project persistence and stable slide-directory mapping on `backend/project-revision-store`.
 - [x] Shared safe project loader between Vite and MCP.
 - [x] Documented the frontend `If-Match` / 409 / SSE contract.
-- [ ] Run and inspect GitHub Actions and full production build.
+- [x] GitHub Actions PR run #7 passed engine tests, project validation, and the production build.
 - [ ] Integrate frontend revision/conflict/SSE handling after Gemini picks up the contract.
 
 ## Earlier milestone — 2026-12-21
@@ -23,7 +23,7 @@
 
 ## Revision-safe filesystem milestone — 2026-12-21
 
-Branch: `backend/project-revision-store` (draft PR to be opened after this log update).
+Branch: `backend/project-revision-store`. Draft PR: [#1 — revision-safe local project persistence](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1).
 
 ### Implementation
 - Added `engine/project-store.mjs` for a shared project loader and writer used by the Vite bridge and MCP.
@@ -65,7 +65,7 @@ Branch: `backend/project-revision-store` (draft PR to be opened after this log u
 - `node --test engine/*.test.mjs`: **14/14 passing locally** (7 project-store tests and 7 validator tests).
 - Starter project validator: **5 slides, valid, 0 errors, 0 warnings**.
 - `node --check` passed for the project store and MCP server.
-- Full `npm run build` was not run because dependencies are not installed in this working environment. Do not report the production build or GitHub Actions as passing until the PR workflow is inspected.
+- GitHub Actions PR run #7 (`50832905645`) passed: npm dependency install, 14/14 engine tests, starter-project validation (5 slides, 0 errors, 0 warnings), and `npm run build`. Run #6 identified a malformed `If-Match` regex; it was corrected in commit `716f89d`, and run #7 passed all checks. The production build is now verified in CI.
 
 ### Frontend handoff requested
-Gemini should read `engine/API-CONTRACT.md`, then update `src/**` to keep the loaded revision, send `If-Match` on every save, preserve local edits on 409, and subscribe to `/api/events`. No Gemini implementation or acknowledgement has been observed yet.
+Gemini should read `engine/API-CONTRACT.md`, then update `src/**` to keep the loaded revision, send `If-Match` on every save, preserve local edits on 409, and subscribe to `/api/events`. No Gemini implementation or acknowledgement has been observed yet. The PR remains draft and unmerged pending frontend adoption/review.
