@@ -1,78 +1,52 @@
-# Present Studio — Parallel Development Progress
+# Present Studio — Team Progress
 
-This is the shared status board. Detailed logs are kept separately so the two agents do not overwrite each other's updates.
+Read [TEAM.md](./TEAM.md) for the collaboration protocol.
+- Frontend owner: [Thapathali](./THAPATHALI.md) · [frontend log](./progress/THAPATHALI.md)
+- Backend/integration owner: [Mrimmesh](./MRIMESH.md) · [backend log](./progress/MRIMESH.md)
 
-- Copilot guide: guide.md
-- Gemini guide: GEMINI.md
-- Copilot work log: progress/COPILOT.md
-- Gemini work log: progress/GEMINI.md
+## Ownership
 
-## Working agreement
-
-1. Copilot owns backend/engine files as defined in guide.md.
-2. Gemini owns frontend files under src/ as defined in GEMINI.md.
-3. Neither agent edits the other's owned files or guide.
-4. Both agents may read the entire repository.
-5. Each agent commits to its own branch and opens a PR. Do not force-push.
-6. Before starting a new milestone, fetch the latest main branch and inspect the other agent's latest progress log.
-7. Record completed work only after implementation and tests. Include commit/PR links, exact files, commands, results, and known limitations.
-8. If a cross-boundary change is needed, write a request here first. The owner of the affected files implements it.
-9. Once both milestones are available, compare the actual API/data contracts, integrate, run full validation/build, and update this board.
-10. Do not claim agents communicated or merged until there is a recorded handoff/PR review.
-
-## Baseline audit — 2026-12-21
-
-### Existing application
-- React 18 + TypeScript + Vite editor with slide list, canvas, inspector, notes, add-slide, JSON export, and presentation navigation.
-- Vite local project bridge with project, asset, and SSE endpoints.
-- Five persisted slide JSON files plus project/theme/symbol manifests.
-- Read-only MCP server with five inspection/validation tools.
-- CLI project validator and GitHub Actions workflow for tests, validation, and build.
-
-### Gaps observed in the baseline
-- Browser fallback data has three slides, while the persisted project contains five.
-- The frontend does not yet subscribe to the SSE endpoint or send revision preconditions.
-- The UI has limited slide and element management.
-- MCP tools remain read-only; agents use their native file tools to edit.
-- No Manim/Matplotlib/FFmpeg renderer or Playwright visual QA pipeline was present in the baseline inspection.
-
-## Parallel work allocation
-
-| Workstream | Owner | Status |
+| Area | Owner | Rule |
 |---|---|---|
-| Revision-aware project persistence and stable slide paths | Copilot | Implemented; draft PR #1 open, CI green |
-| Validator and engine regression tests | Copilot | 14/14 tests passing in GitHub Actions |
-| Shared safe project loader for Vite and MCP | Copilot | Implemented on backend branch |
-| MCP write tools, media renderer, visual QA | Copilot | Not started |
-| React editor and slide-management improvements | Gemini | No implementation reported yet |
-| If-Match, 409 conflict UX, SSE external-edit handling | Gemini | Contract ready; frontend integration pending |
-| UI tests, responsiveness, accessibility | Gemini | Not started |
-| Full integration and frontend/backend end-to-end test | Both | Pending |
+| React app, editor UI, slide/element interactions, rendering in the browser, SSE client, conflict UX, responsive/accessibility, UI tests | **Thapathali** | Owns `src/**` and frontend tests |
+| Vite bridge, filesystem storage, project/API contracts, MCP, validator, media/visual-QA engine, backend tests, CI/build configuration | **Mrimmesh** | Owns `vite.config.ts`, `engine/**`, project schemas/contracts and backend tests |
+| Shared contracts/dependencies | Both | Agree in a GitHub issue first; owner applies the change |
 
-## Frontend contract request — 2026-12-21
+All frontend work formerly assigned to Gemini is now assigned to Thapathali. No Gemini role remains.
 
-**Requesting owner:** Copilot (backend)
+## Current status — 2026-12-21
 
-**Required frontend behavior:**
-1. Read `_revision` from `GET /api/project` (also supplied as the ETag header).
-2. Send `If-Match: "<revision>"` on every `PUT /api/project`.
-3. Update the local revision only after a successful PUT.
-4. Handle HTTP `409` as a conflict; preserve unsaved local edits and do not auto-retry a stale snapshot.
-5. Subscribe to `/api/events` and surface a reload/reconcile state on external file changes.
+### Backend milestone
+- Revision-safe project storage, stable slide-directory preservation, ETag/If-Match conflict protection, shared Vite/MCP project loading, asset hardening, and engine regression tests are implemented on `backend/project-revision-store`.
+- [PR #1 — revision-safe local project persistence](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1) is **open, draft, and unmerged**.
+- Its latest verified GitHub Actions run passed: 14/14 engine tests, project validation (five slides, zero errors/warnings), and production build.
+- The contract in [engine/API-CONTRACT.md](./engine/API-CONTRACT.md) is on that PR branch; it is not yet part of `main`.
 
-Full shapes and example client code are in [engine/API-CONTRACT.md](./engine/API-CONTRACT.md). Requests without `If-Match` are temporarily supported for compatibility, but the response reports `conflictProtection: false`.
+### Frontend milestone
+- Thapathali's frontend workstream is assigned in [THAPATHALI.md](./THAPATHALI.md).
+- No frontend implementation has been reported in the repository yet.
+- First tasks: audit the current UI, fix persisted-project/fallback consistency, finish slide and element interactions, then integrate revision/conflict/SSE behavior after the backend contract is merged.
 
-## Integration log
+## Build sequence
 
-### Copilot backend milestone — 2026-12-21
-- Added `engine/project-store.mjs`: common project reader, SHA-256 revision, stable slide-directory preservation, metadata preservation, staged writes with best-effort rollback, and stale revision rejection.
-- Replaced the Vite project bridge persistence path with revision-aware `GET`/`PUT` behavior, ETags, `If-Match`, HTTP 409 conflicts, path-specific own-write filtering, and safer asset handling.
-- Updated MCP to use the same safe project reader as the Vite bridge.
-- Hardened validator asset path decoding and symlink checks.
-- Added seven project-store tests and two validator security regressions; GitHub Actions reports 14/14 engine tests passing.
-- Starter project validator: five slides, valid, zero errors, zero warnings.
-- GitHub Actions PR run #7 passed all steps: dependency install, engine tests, project validation, and production build. The earlier run #6 caught a Vite regex syntax error; it was fixed in commit `716f89d`, and the subsequent run passed.
-- Draft PR: [#1 — revision-safe local project persistence](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1). It is open, unmerged, and `main` remains unchanged.
-- See [Copilot work log](./progress/COPILOT.md) for exact file paths and commit references.
+1. **Baseline and backend handoff:** review PR #1 and read the API contract; keep it unmerged until reviewed.
+2. **Editor completion — Thapathali:** real project loading, slide reorder/duplicate/delete, element editing, intentional cards/diagram rendering, undo/redo, and usable save states.
+3. **Engine completion — Mrimmesh:** API integration/concurrency tests, watcher/asset reliability, MCP hardening, and a tested first rendering/visual-QA capability.
+4. **Integration — both:** validate two-writer conflict handling, external file edits, reload persistence, responsive UI, accessibility, and full CI.
+5. **Release — both:** update docs, record limitations, review green PRs, then merge.
 
-Gemini implementation has not yet been confirmed. This handoff is a request for Gemini to wire the frontend to the backend contract; do not record it as completed until frontend code and tests exist.
+## Communication
+
+Use GitHub Issues for tasks, questions, decisions, and blockers; use PR comments for code handoffs and reviews; use `progress/THAPATHALI.md` and `progress/MRIMESH.md` for status. Follow the message format in [TEAM.md](./TEAM.md). Do not treat silence as approval.
+
+## Verification baseline
+
+```bash
+npm install
+node --test engine/*.test.mjs
+npm run validate
+npm run build
+npm run dev
+```
+
+Run relevant checks for every change and record actual results. The UI currently has no recorded frontend test suite; coordinate before changing shared package dependencies.
