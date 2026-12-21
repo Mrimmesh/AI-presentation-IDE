@@ -17,15 +17,19 @@
 - [ ] Design/implement the first real media-rendering and visual-QA milestone.
 - [ ] Integrate and verify the completed frontend against the backend.
 
+## First task
+
+[Issue #3 — Finalize backend handoff and strengthen engine integration tests](https://github.com/Mrimmesh/AI-presentation-IDE/issues/3).
+
 ## Current backend handoff
 
 - Branch: `backend/project-revision-store`
-- PR: [#1 — revision-safe local project persistence](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1) (open, draft, unmerged).
+- PR: [#1 — revision-safe local project persistence and team handoff](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1) (open, draft, unmerged).
 - Contract: [engine/API-CONTRACT.md on the PR branch](https://github.com/Mrimmesh/AI-presentation-IDE/blob/backend/project-revision-store/engine/API-CONTRACT.md).
-- CI: the latest verified PR workflow run passed tests, validation, and build. Check the PR for any newer run before merging.
+- CI: the latest verified PR workflow run #13 passed engine tests, project validation, and production build. Check the PR for any newer run before merging.
 
 ## Work entries
 
-The revision-safe storage milestone is implemented on the PR branch. It adds SHA-256 revisions, ETag/If-Match conflict detection, stable slide directory preservation, metadata preservation, staged writes with best-effort rollback, shared project loading for Vite/MCP, asset path hardening, and engine regression tests.
+The revision-safe storage milestone is implemented on the PR branch. It adds SHA-256 revisions, ETag/If-Match conflict detection, stable slide directory preservation, metadata preservation, staged writes with best-effort rollback, shared project loading for Vite/MCP, asset path hardening, and engine regression tests. The team protocol, owner guides, and task issues have now been added to the same PR branch.
 
 Future entries must include the branch/PR, exact changed files, commands, pass/fail results, and any limitations. Do not record requested work as completed before it exists.
