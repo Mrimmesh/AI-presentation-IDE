@@ -23,7 +23,7 @@ You must not edit:
 - Frontend/UI tests
 - Thapathali's progress log
 
-Thapathali owns the complete frontend workstream, including every responsibility previously assigned to Gemini.
+Thapathali owns the complete frontend/editor workstream, including client-side integration and UI quality responsibilities.
 
 ## Current backend baseline and pending work
 
