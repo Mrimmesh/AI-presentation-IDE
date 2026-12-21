@@ -14,6 +14,10 @@
 - [ ] Add responsive and accessibility improvements.
 - [ ] Add and run frontend tests.
 
+## First task
+
+[Issue #2 — Complete the core Present Studio editor](https://github.com/Mrimmesh/AI-presentation-IDE/issues/2). Follow [THAPATHALI.md](../THAPATHALI.md) and the branch/API dependency notes in [TEAM.md](../TEAM.md).
+
 ## Work entries
 
 No Thapathali implementation has been reported in this log yet. Add entries only after actual changes. Record branch/PR links, exact files, commands and results, screenshots when useful, and known limitations.
