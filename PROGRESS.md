@@ -40,14 +40,14 @@ This is the shared status board. Detailed logs are kept separately so the two ag
 
 | Workstream | Owner | Status |
 |---|---|---|
-| Revision-aware project persistence and stable slide paths | Copilot | Implemented on `backend/project-revision-store`; PR/CI pending |
-| Validator and engine regression tests | Copilot | Expanded; 14 local tests pass |
+| Revision-aware project persistence and stable slide paths | Copilot | Implemented; draft PR #1 open, CI green |
+| Validator and engine regression tests | Copilot | 14/14 tests passing in GitHub Actions |
 | Shared safe project loader for Vite and MCP | Copilot | Implemented on backend branch |
 | MCP write tools, media renderer, visual QA | Copilot | Not started |
 | React editor and slide-management improvements | Gemini | No implementation reported yet |
 | If-Match, 409 conflict UX, SSE external-edit handling | Gemini | Contract ready; frontend integration pending |
 | UI tests, responsiveness, accessibility | Gemini | Not started |
-| Full integration and production build | Both | Pending |
+| Full integration and frontend/backend end-to-end test | Both | Pending |
 
 ## Frontend contract request — 2026-12-21
 
@@ -69,9 +69,10 @@ Full shapes and example client code are in [engine/API-CONTRACT.md](./engine/API
 - Replaced the Vite project bridge persistence path with revision-aware `GET`/`PUT` behavior, ETags, `If-Match`, HTTP 409 conflicts, path-specific own-write filtering, and safer asset handling.
 - Updated MCP to use the same safe project reader as the Vite bridge.
 - Hardened validator asset path decoding and symlink checks.
-- Added seven project-store tests and two validator security regressions; combined engine test suite: 14/14 passing locally.
-- Starter project check: five slides, valid, zero errors, zero warnings.
-- Full npm build and GitHub Actions result still require verification after PR creation.
-- See [Copilot work log](./progress/COPILOT.md) for exact paths and commit references.
+- Added seven project-store tests and two validator security regressions; GitHub Actions reports 14/14 engine tests passing.
+- Starter project validator: five slides, valid, zero errors, zero warnings.
+- GitHub Actions PR run #7 passed all steps: dependency install, engine tests, project validation, and production build. The earlier run #6 caught a Vite regex syntax error; it was fixed in commit `716f89d`, and the subsequent run passed.
+- Draft PR: [#1 — revision-safe local project persistence](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1). It is open, unmerged, and `main` remains unchanged.
+- See [Copilot work log](./progress/COPILOT.md) for exact file paths and commit references.
 
 Gemini implementation has not yet been confirmed. This handoff is a request for Gemini to wire the frontend to the backend contract; do not record it as completed until frontend code and tests exist.
