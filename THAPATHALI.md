@@ -6,9 +6,9 @@
 
 ## Product direction
 
-Present Studio is an AI-native presentation development environment, not a conventional slide editor with a chatbot bolted on. External agents (Copilot, Codex, Claude Code, Gemini, or others) use their own native file tools to build and edit project files. The app is the shared workspace to inspect, preview, edit, validate, and present those projects.
+Present Studio is an AI-native presentation development environment, not a conventional slide editor with a chatbot bolted on. External coding agents (Copilot, Codex, Claude Code, or others) use their own native file tools to build and edit project files. The app is the shared workspace to inspect, preview, edit, validate, and present those projects.
 
-Keep the product model-independent. Do not add a required Gemini API or any other single-provider dependency.
+Keep the product model-independent. Do not add a required vendor API or any single-provider dependency.
 
 ## Your exclusive ownership
 
