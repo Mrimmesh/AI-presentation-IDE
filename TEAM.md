@@ -16,7 +16,7 @@ Read the matching role guide before coding: [THAPATHALI.md](./THAPATHALI.md) or 
 ## Ownership rules
 
 1. The owner of a file makes the change. Thapathali does not edit backend files; Mrimmesh does not edit `src/**`.
-2. Thapathali owns **all former Gemini responsibilities**: React UI, slide management, element editing/rendering, SSE subscription, save/conflict UX, responsive behavior, accessibility, and frontend tests.
+2. Thapathali owns the complete frontend workstream: React UI, slide management, element editing/rendering, SSE subscription, save/conflict UX, responsive behavior, accessibility, and frontend tests.
 3. Mrimmesh owns backend APIs, project format, filesystem safety, MCP, validation, engine tests, rendering/QA infrastructure, and integration coordination.
 4. Shared files (`package.json`, lockfiles, TypeScript/build configuration, CI, and project/API contracts) require a short agreement in a GitHub issue before they change. Mrimmesh applies an agreed backend/build change; Thapathali records the frontend dependency.
 5. Neither owner force-pushes, commits directly to `main`, or silently rewrites the other owner's work.
