@@ -36,7 +36,8 @@ function localProjectBridge(): Plugin {
             try {
               const data = JSON.parse(body);
               const rawIfMatch = req.headers['if-match'];
-              const expectedRevision = typeof rawIfMatch === 'string' ? rawIfMatch.trim().replace(/^W\\//, '').replace(/^"|"$/g, '') : undefined;
+              const ifMatchValue = typeof rawIfMatch === 'string' ? rawIfMatch.trim() : '';
+              const expectedRevision = ifMatchValue.startsWith('W/') ? ifMatchValue.slice(2).replaceAll('"', '') : ifMatchValue.replaceAll('"', '');
               const result = writeProjectSnapshot(root, data, { expectedRevision });
               for (const relative of ['project.json', 'theme.json', 'deck.json']) rememberOwnWrite(relative);
               const persistedDeck = JSON.parse(fs.readFileSync(path.join(root, 'deck.json'), 'utf8'));
