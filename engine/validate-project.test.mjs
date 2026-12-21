@@ -85,3 +85,32 @@ test('reports malformed JSON without crashing', (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stdout, /Invalid JSON in theme.json/);
 });
+
+test('handles malformed image asset URL encoding without crashing', (t) => {
+  const root = makeProject();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const slidePath = path.join(root, 'slides', '01-intro', 'slide.json');
+  const slide = JSON.parse(fs.readFileSync(slidePath, 'utf8'));
+  slide.elements.push({ id: 'bad-image', type: 'image', assetUrl: '/api/assets/%E0%A4%A', x: 1, y: 1, w: 20, h: 20 });
+  fs.writeFileSync(slidePath, JSON.stringify(slide));
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Missing or unsafe image asset/);
+});
+
+test('rejects image asset symlinks that resolve outside the project', (t) => {
+  const root = makeProject();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'present-asset-outside-'));
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(outside, 'leak.png'), 'not actually an image');
+  fs.symlinkSync(path.join(outside, 'leak.png'), path.join(root, 'assets', 'leak.png'));
+  const slidePath = path.join(root, 'slides', '01-intro', 'slide.json');
+  const slide = JSON.parse(fs.readFileSync(slidePath, 'utf8'));
+  slide.elements.push({ id: 'linked-image', type: 'image', assetUrl: 'leak.png', x: 1, y: 1, w: 20, h: 20 });
+  fs.writeFileSync(slidePath, JSON.stringify(slide));
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Missing or unsafe image asset/);
+});
