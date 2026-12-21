@@ -72,6 +72,6 @@ Gemini UI implementation has not yet been confirmed in the shared progress log. 
 - Reoriented the application and both contributor guides around source-file authoring. The UI is not a manual canvas or Canva/PPT-style editor.
 - Slides store source in separate files (for example `.tex`, `.py`, and `.js`) and metadata references them. The workbench edits code and notes, supports slide navigation/order, and presents referenced generated images/video in a separate output pane.
 - The local bridge validates and safely persists source-file changes, protects existing source files on extension changes, and serves byte-range video requests. Validator and bridge regression tests cover these behaviors.
-- Rebased against the newer `origin/main`, retaining its manifest/theme/symbol checks, MCP/CI work, and SSE write-loop guard. Final push is pending.
+- Rebased against the newer `origin/main`, retaining its manifest/theme/symbol checks, MCP/CI work, and SSE write-loop guard. Pushed as commit `c534e0b` on `feat/code-first-presentation-workbench`.
 - Validation after conflict resolution: `npm test` (16 passing), `npm run validate` (5 slides, 0 errors/warnings), `npm run build` (passed).
 - Limitation: source execution and rendering are not implemented. Existing media playback does not claim to generate media.

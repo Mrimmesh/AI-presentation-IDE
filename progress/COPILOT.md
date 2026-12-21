@@ -32,5 +32,5 @@
 - Updated `GEMINI.md` and `guide.md` to make source files—not manually positioned slide elements—the authoring surface. Both guides explicitly prohibit Canva/PPT-style editing and distinguish media playback from a renderer.
 - Implemented source-file persistence and language/extension changes, source-aware validation and MCP inspection, and video byte-range serving. The frontend edits source and notes and displays existing generated media separately.
 - Validation after the merge: `npm test` (16 passing); `npm run validate` (5 slides, 0 errors/warnings); `npm run build` (passed).
-- Files in the code-first commit are being integrated on `feat/code-first-presentation-workbench`; push is pending.
+- Pushed as commit `c534e0b` on `feat/code-first-presentation-workbench`.
 - Limitation: no source execution/rendering pipeline exists yet. The media pane only displays existing project assets.
