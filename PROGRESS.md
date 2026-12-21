@@ -42,13 +42,12 @@ This is the shared status board. Detailed logs are kept separately so the two ag
 
 | Workstream | Owner | Status |
 |---|---|---|
-| Filesystem bridge correctness, safe persistence | Copilot | In progress |
-| Validator and engine tests | Copilot | Implemented; CI result pending |
-| MCP inspection hardening and rendering/QA design | Copilot | Pending |
-| React editor, slide interactions, editing tools | Gemini | Not started |
-| SSE client, external-edit conflict UX | Gemini | Waiting for backend contract confirmation |
-| UI tests and responsive/accessibility pass | Gemini | Not started |
-| Integration and end-to-end verification | Both; Copilot coordinates | Pending |
+| Local project bridge and source/media persistence | Copilot | Implemented; tests passing |
+| Project validator and regression tests | Copilot | Implemented; tests passing |
+| MCP inspection and validation | Copilot | Read-only; source-aware inspection |
+| React source workbench and slide navigation | Gemini UI ownership; integrated here | Implemented |
+| Source execution/rendering pipeline | Copilot | Not implemented |
+| Integration and build verification | Copilot | Passing; final push pending |
 
 ## Shared contract requests
 
@@ -68,3 +67,11 @@ No cross-agent contract changes have been approved yet. Propose changes here wit
 - See [Copilot work log](./progress/COPILOT.md) for commit references and test status. CI result was not yet visible when recorded.
 
 Gemini UI implementation has not yet been confirmed in the shared progress log. Update this section only after inspecting actual commits.
+
+### Code-first workbench milestone — 2026-12-21
+- Reoriented the application and both contributor guides around source-file authoring. The UI is not a manual canvas or Canva/PPT-style editor.
+- Slides store source in separate files (for example `.tex`, `.py`, and `.js`) and metadata references them. The workbench edits code and notes, supports slide navigation/order, and presents referenced generated images/video in a separate output pane.
+- The local bridge validates and safely persists source-file changes, protects existing source files on extension changes, and serves byte-range video requests. Validator and bridge regression tests cover these behaviors.
+- Rebased against the newer `origin/main`, retaining its manifest/theme/symbol checks, MCP/CI work, and SSE write-loop guard. Final push is pending.
+- Validation after conflict resolution: `npm test` (16 passing), `npm run validate` (5 slides, 0 errors/warnings), `npm run build` (passed).
+- Limitation: source execution and rendering are not implemented. Existing media playback does not claim to generate media.

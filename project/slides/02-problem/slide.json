@@ -1,6 +1,8 @@
 {
   "id":"problem","title":"The blank slide problem","type":"Content","background":"#141817",
-  "notes":"Explain why the traditional blank canvas creates friction.","source":"",
+  "notes":"Explain why the traditional blank canvas creates friction.",
+  "sourceLanguage":"python",
+  "sourceFile":"main.py",
   "elements":[
     {"id":"e1","type":"eyebrow","text":"01 / THE PROBLEM","x":8,"y":9,"w":50,"h":5,"fontSize":11},
     {"id":"e2","type":"title","text":"The blank slide is a poor starting point.","x":8,"y":22,"w":82,"h":17,"fontSize":49},

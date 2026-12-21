@@ -1,84 +1,59 @@
 # Gemini Guide — Present Studio
 
-**Role:** Frontend product experience, React editor, interaction design, and UI testing.
+**Role:** Frontend product experience, React workbench, interactions, and UI testing.
 **Repository:** Mrimmesh/AI-presentation-IDE
 **Read first:** PROGRESS.md, guide.md, and this file.
 
 ## Product direction
 
-Present Studio is an AI-native presentation development environment—not a conventional slide editor with a chatbot bolted on. External coding agents use their own native file tools to build and edit presentations. The app is the project workspace: inspect, preview, edit, validate, and present.
+Present Studio is a **code-first presentation workbench**, not a Canva-style slide editor or a one-click slide generator. Presentation content is authored as source files—such as LaTeX, Python, JavaScript/Three.js, HTML, and data-analysis code—and external coding agents use their native file-editing tools to build it.
 
-Keep the product model-independent. Do not add a Gemini API dependency or make Gemini the application's required AI provider.
+The app provides the project workspace around that source: source-file navigation and editing, notes, project inspection, validation feedback, and a separate pane for generated media such as images and video. Do not add a drag-and-drop canvas, element geometry editor, or manual PowerPoint-style authoring flow. Preserve legacy slide data for compatibility, but do not make it the primary editing experience.
 
-## Verified repository baseline
+Keep the product model-independent. Do not add a Gemini API dependency or make Gemini the application's required AI provider. Do not claim that source execution or rendering exists unless it has been implemented and verified.
 
-The inspected main branch contains a React 18 + TypeScript + Vite UI in src/App.tsx and src/style.css. It currently provides:
-- Slide list, canvas preview, element selection, basic text/geometry editing.
-- Speaker notes, add-slide action, JSON project export, and presentation navigation.
-- A basic save indicator and initial fetch from /api/project.
+## Current implementation
 
-Important observed limitations:
-- The browser fallback starter contains three slides, while the persisted project contains five.
-- The UI does not currently subscribe to /api/events; external file edits therefore do not trigger a live reload in the current app.
-- Slide reorder/duplicate/delete, richer element creation, complete theme editing, and robust undo/redo are not implemented in the inspected App.tsx.
-- The existing element renderer is minimal; cards and diagram need intentional visual rendering rather than being treated as generic text.
+The React 18 + TypeScript + Vite UI in `src/` is a source workbench. It loads slide source files and metadata through the local project bridge, supports slide navigation/reordering, edits source and notes, reports save/conflict state, and displays referenced generated image/video assets separately. Browser-only fallback behavior must remain explicit and must not claim filesystem persistence.
+
+Source execution/rendering is not implemented. LaTeX, Python, JavaScript/Three.js, and other source code are edited as text; media playback displays existing generated assets and does not imply that Present Studio generated them.
 
 ## Your exclusive ownership
 
 You own:
-- src/**
+- `src/**`
 - Frontend/UI tests and UI-specific documentation
 
 You must NOT edit:
-- vite.config.ts
-- engine/**
-- project/** data/schema files
-- GUIDE.md
+- `vite.config.ts`
+- `engine/**`
+- `project/**` data/schema files
+- `guide.md`
 - Copilot's progress log
 
-Do not change backend API shapes or Vite behavior. If the UI needs a backend change, write the request in PROGRESS.md and progress/GEMINI.md; Copilot owns the backend change.
+Do not change backend API shapes or Vite behavior. If the UI needs a backend change, record the exact request in `PROGRESS.md` and `progress/GEMINI.md`; Copilot owns the backend change.
 
-## Your workstream
+## Work priorities
 
-### 1. Make the existing editor consistent
-- Load the persisted five-slide project when the local bridge is available.
-- Make browser fallback behavior explicit and ensure it does not misleadingly claim filesystem persistence.
-- Preserve existing project data and avoid replacing the user's saved deck with demo content.
-- Ensure active slide selection remains valid after add/delete/reorder operations.
+1. Keep the interface compact and developer-oriented: source-file list, readable text editor, source language, notes, persistence/conflict feedback, and separate generated-media output.
+2. Make navigation and source editing keyboard-accessible; keep selection valid after slide operations and prevent unsaved edits from being silently discarded.
+3. Keep source files separate from generated media. Show supported media with appropriate playback/preview and useful missing-asset feedback.
+4. Make validation and build status visible without inventing success states or decorative controls that do nothing.
+5. Keep browser fallback behavior explicit and never imply it writes to the local filesystem.
 
-### 2. Complete core editing interactions
-Prioritize:
-- Reorder slides (keyboard-accessible controls as well as drag/drop if appropriate).
-- Duplicate and delete slides with sensible safeguards.
-- Add and delete supported slide elements.
-- Edit text, position, dimensions, typography, colors, and image references.
-- Improve rendering for existing element types: eyebrow, title, subtitle, body, equation, cards, diagram, and image.
-- Implement undo/redo for meaningful editing operations.
-- Add clear save/error/conflict feedback.
-
-### 3. External-agent workflow
-- Subscribe to the existing GET /api/events SSE endpoint using EventSource.
-- Handle external file changes without creating a save/reload loop.
-- Do not overwrite unsaved local edits when an external change arrives. Detect the conflict and offer a safe reload/reconcile path.
-- Keep the UI contract compatible with the existing GET /api/project and PUT /api/project shapes. If those are insufficient, request a documented backend contract change; do not edit the backend yourself.
-
-### 4. Product quality
-- Maintain the existing visual direction: restrained dark IDE, clear hierarchy, compact controls, and a high-quality 16:9 canvas.
-- Make the interface responsive without hiding essential editing functionality on smaller screens.
-- Add accessible labels, focus states, keyboard navigation, and useful empty/error states.
-- Avoid decorative controls that do nothing.
+Do not reintroduce manual slide-canvas editing, text-box placement, shape creation, or Canva/PPT-style inspector controls. Code and data files are the presentation authoring surface.
 
 ## Required workflow
 
-1. Read the current source and latest Copilot progress log.
+1. Read the current source, `PROGRESS.md`, and the latest Copilot progress log.
 2. Work only inside your ownership area.
-3. Record any required backend contract changes in PROGRESS.md before depending on them.
-4. Implement one coherent UI milestone.
+3. Record any required backend contract changes in `PROGRESS.md` before depending on them.
+4. Implement one coherent UI milestone using the real project data.
 5. Run typecheck/build and relevant UI tests when the environment permits.
-6. Record exact files changed, commands run, pass/fail results, screenshots if available, and limitations in progress/GEMINI.md.
+6. Record exact files changed, commands run, pass/fail results, and limitations in `progress/GEMINI.md`.
 7. Commit on a dedicated branch and open a PR; do not force-push or overwrite Copilot's branch.
-8. When Copilot's backend milestone is available, pull/rebase and verify the integration against the actual implementation.
+8. Verify integration against the actual backend implementation.
 
 ## Definition of done
 
-A UI feature is complete only when it works with the real project data and existing backend, survives reload, handles errors, and has been tested. Do not substitute mock data or static controls for working functionality.
+A UI feature is complete only when it works with real project files, survives reload where persistence is available, handles errors without losing user data, and has been tested. Source display is not source rendering; playback of an existing asset is not a rendering pipeline.

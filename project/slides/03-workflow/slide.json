@@ -1,6 +1,8 @@
 {
   "id":"workflow","title":"A better workflow","type":"Diagram","background":"#18231d",
-  "notes":"Walk through the loop: brief, build, inspect, refine.","source":"",
+  "notes":"Walk through the loop: brief, build, inspect, refine.",
+  "sourceLanguage":"javascript",
+  "sourceFile":"main.js",
   "elements":[
     {"id":"e1","type":"eyebrow","text":"02 / THE WORKFLOW","x":8,"y":10,"w":50,"h":5,"fontSize":11},
     {"id":"e2","type":"title","text":"From idea to impact.","x":8,"y":23,"w":80,"h":15,"fontSize":50},

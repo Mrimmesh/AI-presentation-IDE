@@ -26,3 +26,11 @@
 - Commits: validator `03e2c1c`; tests `9e7c040`; SSE fix `568b7ac`; CI `c2d4c18`.
 - Validation status: code and workflow are pushed. GitHub Actions had not returned a visible run at the time of this update; do not treat tests/build as passed until a run is inspected.
 - Remaining limitation: filesystem bridge write safety and external-edit conflict handling still need a dedicated milestone.
+
+### 2026-12-21 — Code-first workbench integration
+- Rebased the code-first workbench onto the newer `origin/main`, preserving the upstream validator, MCP, CI, and SSE work.
+- Updated `GEMINI.md` and `guide.md` to make source files—not manually positioned slide elements—the authoring surface. Both guides explicitly prohibit Canva/PPT-style editing and distinguish media playback from a renderer.
+- Implemented source-file persistence and language/extension changes, source-aware validation and MCP inspection, and video byte-range serving. The frontend edits source and notes and displays existing generated media separately.
+- Validation after the merge: `npm test` (16 passing); `npm run validate` (5 slides, 0 errors/warnings); `npm run build` (passed).
+- Files in the code-first commit are being integrated on `feat/code-first-presentation-workbench`; push is pending.
+- Limitation: no source execution/rendering pipeline exists yet. The media pane only displays existing project assets.
