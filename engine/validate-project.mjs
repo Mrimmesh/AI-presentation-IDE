@@ -44,9 +44,7 @@ if (manifest) {
   if (manifest.format !== 'present-project') add('warning', 'project.json format is not "present-project"');
   if (typeof manifest.name !== 'string' || !manifest.name.trim()) add('warning', 'Project name is missing or empty');
 }
-if (deck) {
-  if (!Array.isArray(deck.slides)) add('error', 'deck.json slides must be an array');
-}
+if (deck && !Array.isArray(deck.slides)) add('error', 'deck.json slides must be an array');
 if (theme) {
   for (const key of ['background', 'surface', 'primary', 'text', 'muted']) {
     if (theme[key] !== undefined && !validColor(theme[key])) add('warning', `Theme token "${key}" is not a supported hex color`);
@@ -79,9 +77,7 @@ if (deck && Array.isArray(deck.slides)) {
     if (slideIds.has(id)) add('error', `Duplicate slide id: ${id}`, { slide_id: id });
     slideIds.add(id);
 
-    const relativeDir = typeof entry.directory === 'string' && entry.directory.trim()
-      ? entry.directory
-      : `slides/${id}`;
+    const relativeDir = typeof entry.directory === 'string' && entry.directory.trim() ? entry.directory : `slides/${id}`;
     const dir = path.resolve(root, relativeDir);
     if (!insideRoot(dir)) { add('error', `${label} directory escapes project root`, { slide_id: id }); continue; }
     if (directories.has(dir)) add('error', `${label} reuses another slide directory`, { slide_id: id });
@@ -96,9 +92,8 @@ if (deck && Array.isArray(deck.slides)) {
     if (!fs.existsSync(slideFile)) { add('error', `${label} is missing slide.json`, { slide_id: id }); continue; }
 
     let slide;
-    try {
-      slide = JSON.parse(fs.readFileSync(slideFile, 'utf8'));
-    } catch (error) {
+    try { slide = JSON.parse(fs.readFileSync(slideFile, 'utf8')); }
+    catch (error) {
       add('error', `Invalid JSON in ${relativeDir}/slide.json: ${error.message}`, { slide_id: id });
       continue;
     }
@@ -118,12 +113,10 @@ if (deck && Array.isArray(deck.slides)) {
       if (!elementId) add('error', 'Element has no valid string id', { slide_id: id });
       else if (elementIds.has(elementId)) add('error', 'Duplicate element id', { slide_id: id, element_id: elementId });
       if (elementId) elementIds.add(elementId);
-
       if (!['eyebrow','title','subtitle','body','equation','cards','diagram','image'].includes(el.type)) {
         add('warning', `Unknown element type: ${String(el.type)}`, { slide_id: id, element_id: elementId || undefined });
       }
-      const geometryKeys = ['x', 'y', 'w', 'h'];
-      const validGeometry = geometryKeys.every((key) => Number.isFinite(el[key]));
+      const validGeometry = ['x', 'y', 'w', 'h'].every((key) => Number.isFinite(el[key]));
       if (!validGeometry) add('error', 'Geometry must contain numeric x, y, w, h', { slide_id: id, element_id: elementId || undefined });
       else if (el.x < 0 || el.y < 0 || el.w <= 0 || el.h <= 0 || el.x + el.w > 100 || el.y + el.h > 100) {
         add('warning', 'Element extends beyond the 16:9 slide bounds', { slide_id: id, element_id: elementId || undefined });
@@ -133,11 +126,20 @@ if (deck && Array.isArray(deck.slides)) {
       }
       if (el.type === 'image' && typeof el.assetUrl === 'string' && el.assetUrl) {
         if (/^(https?:|data:)/i.test(el.assetUrl)) continue;
-        const rawName = decodeURIComponent(el.assetUrl.split('?')[0].split('/').pop() || '');
+        let rawName = '';
+        try { rawName = decodeURIComponent(el.assetUrl.split('?')[0].split('/').pop() || ''); }
+        catch { /* Malformed URL encoding is an unsafe asset reference. */ }
         const filename = path.basename(rawName);
-        if (!filename || filename !== rawName || !fs.existsSync(path.join(root, 'assets', filename))) {
-          add('error', `Missing or unsafe image asset: ${rawName || el.assetUrl}`, { slide_id: id, element_id: elementId || undefined });
+        const assetPath = filename ? path.join(root, 'assets', filename) : '';
+        let safeAsset = false;
+        if (filename && filename === rawName && fs.existsSync(assetPath)) {
+          try {
+            const stat = fs.lstatSync(assetPath);
+            const realAsset = fs.realpathSync(assetPath);
+            safeAsset = stat.isFile() && !stat.isSymbolicLink() && insideRoot(realAsset);
+          } catch { safeAsset = false; }
         }
+        if (!safeAsset) add('error', `Missing or unsafe image asset: ${rawName || el.assetUrl}`, { slide_id: id, element_id: elementId || undefined });
       }
     }
   }

@@ -1,70 +1,55 @@
-# Present Studio — Parallel Development Progress
+# Present Studio — Team Progress
 
-This is the shared status board. Detailed logs are kept separately so the two agents do not overwrite each other's updates.
+Read [TEAM.md](./TEAM.md) for the collaboration protocol.
+- Frontend owner: [Thapathali](./THAPATHALI.md) · [frontend log](./progress/THAPATHALI.md) · [Issue #2](https://github.com/Mrimmesh/AI-presentation-IDE/issues/2)
+- Backend/integration owner: [Mrimmesh](./MRIMESH.md) · [backend log](./progress/MRIMESH.md) · [Issue #3](https://github.com/Mrimmesh/AI-presentation-IDE/issues/3)
 
-- Copilot guide: guide.md
-- Gemini guide: GEMINI.md
-- Copilot work log: progress/COPILOT.md
-- Gemini work log: progress/GEMINI.md
+## Ownership
 
-## Working agreement
-
-1. Copilot owns backend/engine files as defined in guide.md.
-2. Gemini owns frontend files under src/ as defined in GEMINI.md.
-3. Neither agent edits the other's owned files or guide.
-4. Both agents may read the entire repository.
-5. Each agent commits to its own branch and opens a PR. Do not force-push.
-6. Before starting a new milestone, fetch the latest main branch and inspect the other agent's latest progress log.
-7. Record completed work only after implementation and tests. Include commit/PR links, exact files, commands, results, and known limitations.
-8. If a cross-boundary change is needed, write a request here first. The owner of the affected files implements it.
-9. Once both milestones are available, compare the actual API/data contracts, integrate, run full validation/build, and update this board.
-10. Do not claim the agents have communicated or merged until there is a recorded handoff/PR review.
-
-## Baseline audit — 2026-12-21
-
-### Present in the inspected main branch
-- React 18 + TypeScript + Vite editor.
-- Basic slide list, canvas, inspector, notes, add-slide, JSON export, and presentation navigation.
-- Vite local project bridge with project, asset, and SSE endpoints.
-- Five persisted slide JSON files plus project/theme/symbol manifests.
-- Read-only MCP server with five inspection/validation tools.
-- CLI project validator.
-
-### Gaps verified during inspection
-- Browser fallback data has three slides, while the persisted project contains five.
-- The frontend does not subscribe to the SSE endpoint.
-- MCP tools are read-only.
-- UI editing and slide-management features are incomplete.
-- The validator currently focuses primarily on deck/slide content; broader manifest/theme/symbol validation is still needed.
-- No actual Manim/Matplotlib/FFmpeg rendering pipeline or Playwright visual QA was found in the inspected files.
-
-### Parallel work allocation
-
-| Workstream | Owner | Status |
+| Area | Owner | Rule |
 |---|---|---|
-| Filesystem bridge correctness, safe persistence | Copilot | In progress |
-| Validator and engine tests | Copilot | Implemented; CI result pending |
-| MCP inspection hardening and rendering/QA design | Copilot | Pending |
-| React editor, slide interactions, editing tools | Gemini | Not started |
-| SSE client, external-edit conflict UX | Gemini | Waiting for backend contract confirmation |
-| UI tests and responsive/accessibility pass | Gemini | Not started |
-| Integration and end-to-end verification | Both; Copilot coordinates | Pending |
+| React app, editor UI, slide/element interactions, rendering in the browser, SSE client, conflict UX, responsive/accessibility, UI tests | **Thapathali** | Owns `src/**` and frontend tests |
+| Vite bridge, filesystem storage, project/API contracts, MCP, validator, media/visual-QA engine, backend tests, CI/build configuration | **Mrimmesh** | Owns `vite.config.ts`, `engine/**`, project schemas/contracts and backend tests |
+| Shared contracts/dependencies | Both | Agree in a GitHub issue first; owner applies the change |
 
-## Shared contract requests
+All frontend/editor/SSE/conflict/responsive/accessibility/UI-testing work is assigned to Thapathali.
 
-No cross-agent contract changes have been approved yet. Propose changes here with:
-- Requesting agent
-- Existing behavior
-- Required behavior and exact request/response shape
-- Reason and compatibility impact
-- Acknowledgement from the owning agent
+## Current status — 2026-12-21
 
-## Integration log
+### Backend milestone
+- Revision-safe project storage, stable slide-directory preservation, ETag/If-Match conflict protection, shared Vite/MCP project loading, asset hardening, and engine regression tests are implemented on `backend/project-revision-store`.
+- [PR #1 — revision-safe local project persistence and team handoff](https://github.com/Mrimmesh/AI-presentation-IDE/pull/1) is **open, draft, and unmerged**.
+- Latest GitHub Actions run #13 passed: 14/14 engine tests, project validation (five slides, zero errors/warnings), and production build.
+- The contract in [engine/API-CONTRACT.md](./engine/API-CONTRACT.md) is on that PR branch; it is not yet part of `main`.
 
-### Copilot milestone — 2026-12-21
-- Expanded the project validator and added regression tests.
-- Fixed SSE event framing in the Vite bridge.
-- Added CI for tests, project validation, and production build.
-- See [Copilot work log](./progress/COPILOT.md) for commit references and test status. CI result was not yet visible when recorded.
+### Frontend milestone
+- [Issue #2](https://github.com/Mrimmesh/AI-presentation-IDE/issues/2) is the first Thapathali task.
+- No frontend implementation has been reported in the repository yet.
+- First tasks: audit the current UI, fix persisted-project/fallback consistency, finish slide and element interactions, then integrate revision/conflict/SSE behavior after the backend contract is merged.
 
-Gemini UI implementation has not yet been confirmed in the shared progress log. Update this section only after inspecting actual commits.
+### Backend follow-up
+- [Issue #3](https://github.com/Mrimmesh/AI-presentation-IDE/issues/3) is assigned to Mrimmesh for backend API integration tests, watcher/asset tests, dependency audit, and renderer/visual-QA planning.
+
+## Build sequence
+
+1. **Baseline and backend handoff:** review PR #1 and read the API contract; keep it unmerged until reviewed.
+2. **Editor completion — Thapathali:** real project loading, slide reorder/duplicate/delete, element editing, intentional cards/diagram rendering, undo/redo, and usable save states.
+3. **Engine completion — Mrimmesh:** API integration/concurrency tests, watcher/asset reliability, MCP hardening, and a tested first rendering/visual-QA capability.
+4. **Integration — both:** validate two-writer conflict handling, external file edits, reload persistence, responsive UI, accessibility, and full CI.
+5. **Release — both:** update docs, record limitations, review green PRs, then merge.
+
+## Communication
+
+Use GitHub Issues for tasks, questions, decisions, and blockers; use PR comments for code handoffs and reviews; use `progress/THAPATHALI.md` and `progress/MRIMESH.md` for status. Follow the message format in [TEAM.md](./TEAM.md). Do not treat silence as approval.
+
+## Verification baseline
+
+```bash
+npm install
+node --test engine/*.test.mjs
+npm run validate
+npm run build
+npm run dev
+```
+
+Run relevant checks for every change and record actual results. The UI currently has no recorded frontend test suite; coordinate before changing shared package dependencies.
