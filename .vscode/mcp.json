@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "slideforge": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/backend/.build/cli/main.js",
+        "mcp",
+        "${workspaceFolder}/.slideforge-demo-lecture"
+      ],
+      "env": {
+        "SLIDEFORGE_BUILDER": "mock"
+      }
+    }
+  }
+}

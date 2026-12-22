@@ -1,0 +1,13 @@
+{
+  "id": "004-coil-demo",
+  "type": "video",
+  "title": "Coil Demonstration",
+  "notes": "Ask students to predict the current direction before revealing the motion.",
+  "depth": "deep-dive",
+  "durationSec": 45,
+  "video": null,
+  "scene": "scene.py",
+  "sceneClass": "CoilDemonstration",
+  "caption": "A bar magnet moves through a conducting coil, inducing a current.",
+  "verified": false
+}

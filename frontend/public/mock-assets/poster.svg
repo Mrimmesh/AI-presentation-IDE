@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title description">
+  <title id="title">SlideForge preview poster</title>
+  <desc id="description">A minimal placeholder slide preview with a title and induction equation.</desc>
+  <rect width="640" height="360" fill="#141b15"/>
+  <rect x="1" y="1" width="638" height="358" rx="4" fill="none" stroke="#465545" stroke-width="2"/>
+  <text x="58" y="93" fill="#bbed70" font-family="sans-serif" font-size="13" letter-spacing="3">SLIDEFORGE · MOCK OUTPUT</text>
+  <text x="58" y="165" fill="#f1f3ed" font-family="sans-serif" font-size="38" font-weight="600">Electromagnetic</text>
+  <text x="58" y="211" fill="#f1f3ed" font-family="sans-serif" font-size="38" font-weight="600">induction</text>
+  <text x="58" y="284" fill="#bbed70" font-family="monospace" font-size="20">E = − dΦ / dt</text>
+</svg>

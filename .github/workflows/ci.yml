@@ -1,26 +1,192 @@
-name: Project checks
+name: CI / CD
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  validate:
+  frontend:
+    name: Frontend checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Install dependencies
-        run: npm install
-      - name: Run validator tests
-        run: node --test engine/*.test.mjs
-      - name: Validate starter project
-        run: npm run validate
-      - name: Build application
-        run: npm run build
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck, lint, test, and build frontend
+        run: npm run check --workspace @slideforge/frontend
+
+      - name: Upload frontend build
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  backend:
+    name: Backend checks (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck, lint, build, and test backend
+        run: npm run check --workspace @slideforge/backend
+
+      - name: Validate API and MCP contracts
+        working-directory: backend
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          import { parseDocument } from 'yaml';
+
+          const jsonFiles = [
+            '../contract/mcp-tools.json',
+            '../contract/schemas/slide.schema.json',
+            '../contract/schemas/slideforge.schema.json',
+          ];
+
+          for (const file of jsonFiles) {
+            JSON.parse(await readFile(file, 'utf8'));
+            console.log(`Valid JSON: ${file}`);
+          }
+
+          const openapi = parseDocument(
+            await readFile('../contract/openapi.yaml', 'utf8'),
+            { uniqueKeys: true },
+          );
+
+          if (openapi.errors.length > 0) {
+            throw new AggregateError(openapi.errors, 'OpenAPI YAML validation failed.');
+          }
+
+          console.log('Valid OpenAPI YAML.');
+          NODE
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Upload backend build
+        if: github.event_name != 'pull_request' && matrix.node-version == '22'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-build
+          path: |
+            backend/.build/
+            backend/package.json
+            backend/docs/MCP.md
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Workspace checks (Windows / Node 22)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check workspaces
+        run: npm run check
+
+  delivery:
+    name: Package delivery artifact
+    if: github.event_name != 'pull_request'
+    needs: [frontend, backend, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: staging/frontend
+
+      - name: Download backend build
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-build
+          path: staging/backend
+
+      - name: Assemble delivery bundle
+        run: |
+          mkdir -p delivery/frontend delivery/backend
+          cp -R staging/frontend/. delivery/frontend/
+          cp -R staging/backend/. delivery/backend/
+          cat > delivery/BUILD-INFO.txt <<EOF
+          Repository: ${GITHUB_REPOSITORY}
+          Commit: ${GITHUB_SHA}
+          Ref: ${GITHUB_REF}
+          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          EOF
+          (cd delivery && zip -qr ../slideforge-delivery.zip .)
+
+      - name: Upload delivery bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: slideforge-delivery-${{ github.run_number }}
+          path: slideforge-delivery.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Summarize delivery
+        run: |
+          {
+            echo "## Delivery bundle created"
+            echo ""
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Artifact: \`slideforge-delivery-${GITHUB_RUN_NUMBER}\`"
+            echo "- Contents: frontend production build, backend compiled output, backend package metadata, and MCP setup guide."
+          } >> "$GITHUB_STEP_SUMMARY"

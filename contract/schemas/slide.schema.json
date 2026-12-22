@@ -30,31 +30,37 @@
     },
     "video": {
       "description": "Reserved for the phase-2 video-overlay feature. Unused in phase 1.",
-      "type": ["string", "null"]
+      "type": "null"
     },
     "source": {
       "description": "Text slide source filename, normally slide.tex.",
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/slideFilename"
     },
     "override": {
       "description": "Optional per-slide TeX override filename, normally override.tex.",
-      "type": ["string", "null"]
+      "oneOf": [
+        { "$ref": "#/$defs/slideFilename" },
+        { "type": "null" }
+      ]
     },
     "scene": {
       "description": "Video slide Manim source filename, normally scene.py.",
-      "type": "string",
-      "minLength": 1
+      "$ref": "#/$defs/slideFilename"
     },
     "sceneClass": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
     },
     "caption": {
       "type": "string"
     },
     "verified": {
       "type": "boolean"
+    },
+    "verifiedSourceHash": {
+      "description": "SHA-256 of the current video scene source and class when verified.",
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
     }
   },
   "allOf": [
@@ -98,7 +104,12 @@
   "$defs": {
     "slideId": {
       "type": "string",
-      "pattern": "^[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*$"
+      "maxLength": 128,
+      "pattern": "^[0-9]{3,}-[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "slideFilename": {
+      "type": "string",
+      "pattern": "^(?!(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][nN][iI][nN]\\$|[cC][oO][nN][oO][uU][tT]\\$|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.|$))[A-Za-z0-9](?:[A-Za-z0-9._-]{0,126}[A-Za-z0-9_-])?$"
     }
   }
 }

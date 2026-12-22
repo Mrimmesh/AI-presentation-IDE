@@ -1,0 +1,11 @@
+{
+  "id": "006-summary",
+  "type": "text",
+  "title": "Summary",
+  "notes": "Close by asking students to identify what must change for an emf to be induced.",
+  "depth": "core",
+  "durationSec": null,
+  "video": null,
+  "source": "slide.tex",
+  "override": null
+}

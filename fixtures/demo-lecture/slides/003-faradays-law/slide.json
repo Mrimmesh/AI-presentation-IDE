@@ -1,0 +1,11 @@
+{
+  "id": "003-faradays-law",
+  "type": "text",
+  "title": "Faraday's Law",
+  "notes": "Build the equation across the overlays, then connect it to the measured coil response.",
+  "depth": "core",
+  "durationSec": null,
+  "video": null,
+  "source": "slide.tex",
+  "override": null
+}

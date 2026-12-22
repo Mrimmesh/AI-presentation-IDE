@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SlideForge API
-  version: 1.0.0
+  version: 1.0.2
   description: |
     Local-first API for source-authored STEM presentations. Project file paths
     are relative to the opened project root. Implementations must reject paths
@@ -36,6 +36,7 @@ paths:
                 $ref: '#/components/schemas/Health'
               example:
                 builderMode: mock
+                builderModeReason: Auto mode uses mock until real builders are implemented.
                 tools:
                   latex: { found: false, version: null, path: null }
                   python: { found: true, version: 'Python 3.12.1', path: python }
@@ -420,6 +421,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Job'
+        '409':
+          description: High-quality rendering requires verification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         default:
           $ref: '#/components/responses/Error'
 
@@ -447,6 +454,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SlideSummary'
+        '400':
+          description: Verification is invalid for this slide or request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: A low-quality render does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         default:
           $ref: '#/components/responses/Error'
 
@@ -635,7 +654,8 @@ paths:
             application/pdf:
               schema: { type: string, format: binary }
             application/json:
-              schema: { type: string }
+              schema:
+                $ref: '#/components/schemas/BuildMetadata'
             image/png:
               schema: { type: string, format: binary }
             video/mp4:
@@ -711,11 +731,14 @@ components:
     Health:
       type: object
       additionalProperties: false
-      required: [builderMode, tools]
+      required: [builderMode, builderModeReason, tools]
       properties:
         builderMode:
           type: string
           enum: [real, mock]
+        builderModeReason:
+          type: string
+          minLength: 1
         tools:
           type: object
           additionalProperties: false
@@ -727,7 +750,8 @@ components:
             ffmpeg: { $ref: '#/components/schemas/ToolStatus' }
     SlideId:
       type: string
-      pattern: '^[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*$'
+      maxLength: 128
+      pattern: '^[0-9]{3,}-[a-z0-9]+(?:-[a-z0-9]+)*$'
     SlideType:
       type: string
       enum: [text, video]
@@ -784,6 +808,35 @@ components:
       properties:
         path: { type: string, minLength: 1 }
         content: { type: string }
+        expectedHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+    BuildMetadata:
+      type: object
+      additionalProperties: false
+      required: [inputHash, builderMode, builtAt, pageCount]
+      properties:
+        inputHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        builderMode:
+          type: string
+          enum: [real, mock]
+        builtAt:
+          type: string
+          format: date-time
+        pageCount:
+          type: [integer, 'null']
+          minimum: 0
+        quality:
+          type: string
+          enum: [low, high]
+        sceneSourceHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        lowRenderSourceHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
     Job:
       type: object
       additionalProperties: false
@@ -816,6 +869,9 @@ components:
         finishedAt:
           type: [string, 'null']
           format: date-time
+        errorCode:
+          type: string
+          minLength: 1
     Diagnostic:
       type: object
       additionalProperties: false

@@ -58,16 +58,22 @@ they must not provide arbitrary filesystem access.
 
 - `list_slides`
 - `get_slide`
+- `duplicate_slide`
+- `update_slide`
+- `list_files`
 - `read_file`
 - `write_file`
 - `create_slide`
 - `reorder_slides`
 - `delete_slide`
 - `build_slide`
+- `build_all`
 - `render_video` (quality: `low` or `high`)
 - `mark_video_verified`
 - `get_diagnostics`
 - `get_job`
+- `list_jobs`
+- `cancel_job`
 - `project_health`
 
 ## Initial implementation boundary

@@ -1,0 +1,11 @@
+{
+  "id": "001-title",
+  "type": "text",
+  "title": "Electromagnetic Induction",
+  "notes": "Introduce the central idea: changing magnetic flux produces an electromotive force.",
+  "depth": "core",
+  "durationSec": null,
+  "video": null,
+  "source": "slide.tex",
+  "override": null
+}

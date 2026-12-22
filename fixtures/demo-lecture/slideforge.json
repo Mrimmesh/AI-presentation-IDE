@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "title": "Electromagnetic Induction",
+  "author": "SlideForge Demo",
+  "slides": [
+    "001-title",
+    "002-magnetic-flux",
+    "003-faradays-law",
+    "004-coil-demo",
+    "005-lenzs-law",
+    "006-summary"
+  ],
+  "settings": {
+    "aspectRatio": "16:9",
+    "previewVideoQuality": "low",
+    "finalVideoQuality": "high"
+  }
+}

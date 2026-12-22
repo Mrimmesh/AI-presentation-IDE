@@ -1,0 +1,42 @@
+{
+  "name": "@slideforge/backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-adapters.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src/server src/cli src/mcp src/core/build-service.ts src/core/diagnostic-store.ts src/core/job-queue.ts src/builders/mock-builder.ts test/server.test.mjs test/build.test.mjs test/job-queue.test.mjs test/mcp.test.mjs && eslint --config eslint.storage.config.mjs src",
+    "test": "node --test",
+    "check": "npm run typecheck && npm run lint && npm run build && npm test",
+    "serve": "node .build/cli/main.js serve",
+    "mcp": "node .build/cli/main.js mcp",
+    "mcp:stdio": "node .build/cli/main.js mcp"
+  },
+  "bin": {
+    "slideforge": ".build/cli/main.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "fastify": "^5.12.10",
+    "ffmpeg-static": "^5.3.0",
+    "pdf-lib": "^1.17.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.77.0",
+    "yaml": "^2.9.1"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.3.0": true
+  }
+}

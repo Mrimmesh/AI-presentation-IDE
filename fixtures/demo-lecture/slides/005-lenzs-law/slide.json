@@ -1,0 +1,11 @@
+{
+  "id": "005-lenzs-law",
+  "type": "text",
+  "title": "Lenz's Law",
+  "notes": "The induced effect opposes the change in flux that produced it.",
+  "depth": "deep-dive",
+  "durationSec": null,
+  "video": null,
+  "source": "slide.tex",
+  "override": "override.tex"
+}

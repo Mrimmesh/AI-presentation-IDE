@@ -1,0 +1,11 @@
+{
+  "id": "002-magnetic-flux",
+  "type": "text",
+  "title": "Magnetic Flux",
+  "notes": "Flux measures how much of the magnetic field passes through a surface.",
+  "depth": "core",
+  "durationSec": null,
+  "video": null,
+  "source": "slide.tex",
+  "override": null
+}
